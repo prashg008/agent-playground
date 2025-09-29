@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Agent Chat</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; padding: 20px; }
+        #chat-container { border: 1px solid #ccc; flex-grow: 1; padding: 10px; overflow-y: scroll; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 8px; border-radius: 5px; max-width: 80%; }
+        .user-message { background-color: #dcf8c6; align-self: flex-end; }
+        .agent-message { background-color: #f1f0f0; align-self: flex-start; }
+        #input-container { display: flex; margin-top: 10px; }
+        #user-input { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        #send-btn { padding: 10px 20px; border: none; background-color: #007bff; color: white; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Simple Agent Chat</h1>
+    <div id="chat-container"></div>
+    <div id="input-container">
+        <input type="text" id="user-input" placeholder="Type your message...">
+        <button id="send-btn">Send</button>
+    </div>
+
+<script>
+    // --- NEW JS CODE FOR SESSION MANAGEMENT ---
+    let sessionId = sessionStorage.getItem('sessionId');
+    if (!sessionId) {
+        sessionId = Date.now().toString() + Math.random().toString(36).substring(2);
+        sessionStorage.setItem('sessionId', sessionId);
+    }
+    // --- END NEW JS CODE ---
+
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+    document.getElementById('user-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    async function sendMessage() {
+        const userInput = document.getElementById('user-input');
+        const message = userInput.value.trim();
+        if (message === '') return;
+
+        // Display user message
+        appendMessage(message, 'user');
+        userInput.value = '';
+
+        try {
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message, session_id: sessionId })
+            });
+
+            const data = await response.json();
+            appendMessage(data.content, 'agent');
+
+        } catch (error) {
+            console.error('Error:', error);
+            appendMessage('Sorry, something went wrong.', 'agent');
+        }
+    }
+
+    function appendMessage(text, sender) {
+        const chatContainer = document.getElementById('chat-container');
+        const messageDiv = document.createElement('div');
+        messageDiv.textContent = text;
+        messageDiv.classList.add('message', `${sender}-message`);
+        chatContainer.appendChild(messageDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+</script>
+</body>
+</html>
