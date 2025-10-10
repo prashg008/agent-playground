@@ -1,0 +1,7 @@
+fastapi
+pydantic
+langchain-core
+langchain-google-genai
+langchain
+uvicorn
+langchain-community
